@@ -1,0 +1,58 @@
+# Run all groups by default. Use --only to select one or more.
+[calendars]
+hackclub = "https://hackathons.hackclub.com/api/events/upcoming"
+uk = "https://hackathons.org.uk/events/"
+mlh = "https://www.mlh.com/seasons/2027/events/"
+devpost = "https://devpost.com/api/hackathons?status[]=open&order_by=recently-added"
+quant = "https://quantchallenges.com/challenges"
+
+# Public event pages and RSS/Atom feeds. Labels are used as organizer hints.
+[societies]
+"Imperial AlgoSoc" = "https://algosoc.com/events"
+"Imperial AlgoSoc – Algothon" = "https://algosoc.com/programmes/algothon"
+"UCL Trading Society" = "https://www.ucltrading.com/events"
+"Warwick Quant Society" = "https://warwickquant.com/"
+"Oxford Quantitative Trading Society" = "https://www.oqts.org/oxdaq"
+"Imperial AI Society" = "https://imperialaisoc.com/"
+"Edinburgh CompSoc" = "https://comp-soc.com/"
+"Cambridge University Trading Society" = "https://cutsoc.org/"
+"IC Hack" = "https://ichack.org/"
+"HackTheBurgh" = "https://hacktheburgh.com/"
+"GreatUniHack" = "https://greatunihack.com/"
+"HackNotts" = "https://hacknotts.com/"
+"DurHack" = "https://durhack.com/"
+"HackSheffield" = "https://hacksheffield.uk/"
+
+[companies]
+"Jane Street" = "https://www.janestreet.com/join-jane-street/programs-and-events/"
+"Hudson River Trading" = "https://www.hudsonrivertrading.com/student-opportunities/"
+"Squarepoint" = "https://www.squarepoint-capital.com/open-opportunities"
+"Citadel" = "https://www.citadel.com/careers/programs-and-events/datathons/"
+"Citadel Securities" = "https://www.citadelsecurities.com/careers/programs-and-events/the-trading-invitational/"
+"Two Sigma" = "https://www.twosigma.com/articles/"
+"IMC" = "https://prosperity.imc.com/"
+"Optiver" = "https://www.optiver.com/join-us/events/"
+"G-Research" = "https://www.gresearch.com/events/"
+"WorldQuant" = "https://www.worldquant.com/brain/iqc/"
+"QuantConnect" = "https://www.quantconnect.com/league/"
+"JPMorgan Chase" = "https://www.jpmorganchase.com/careers/explore-opportunities/programs/tfsg-hackathons"
+"Barclays Eagle Labs" = "https://www.eventbrite.co.uk/o/28163909931"
+
+# Public social feeds run alongside the search queries.
+[social]
+"Edinburgh CompSoc on YouTube" = "https://www.youtube.com/feeds/videos.xml?channel_id=UCOEMTnIKR29AnSVVdLQZg3Q"
+"Cambridge Archimedeans on YouTube" = "https://www.youtube.com/feeds/videos.xml?channel_id=UCdswONpWjfKTbpkBUP4fOyA"
+
+# One automatic search per query. SerpApi with a key, Google News RSS otherwise.
+[google]
+trading = '("trading competition" OR "quant challenge" OR "algorithmic trading hackathon") (online OR London OR UK) students'
+hackathons = 'hackathon (online OR remote OR "United Kingdom") registration open'
+universities = 'site:ac.uk (hackathon OR datathon OR "trading competition") registration'
+instagram = 'site:instagram.com (hackathon OR competition) ("quant society" OR "maths society" OR "computing society" OR ic.algosoc OR ucltradingsoc)'
+linkedin = 'site:linkedin.com/posts (hackathon OR "trading competition" OR datathon) (UK OR remote OR "quant society")'
+clubs = '(site:x.com OR site:facebook.com OR site:youtube.com) (hackathon OR algothon) (ICDoCSoc OR MathSocIC OR "Hackathons UK" OR "CompSoc")'
+instagram_events = 'site:instagram.com hackathon (UK OR online) (apply OR registration)'
+linkedin_events = 'site:linkedin.com/posts hackathon ("registration open" OR "register now") (UK OR online)'
+social = '(site:x.com OR site:facebook.com OR site:youtube.com) hackathon London registration'
+firms = '("Jane Street" OR "Hudson River Trading" OR Squarepoint OR Citadel OR "Two Sigma") (hackathon OR "quant competition" OR datathon) students'
+banks = '("Goldman Sachs" OR JPMorgan OR UBS OR Barclays) (hackathon OR "coding challenge") (London OR online)'

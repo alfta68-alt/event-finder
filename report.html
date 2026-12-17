@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quant Event Finder</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 4rem auto; max-width: 1120px; padding: 0 24px; color: #192937;
+         font: 15px/1.5 system-ui, sans-serif; background: #fcfdfc }
+  header, .toolbar { display: flex; align-items: baseline; justify-content: space-between;
+                     flex-wrap: wrap; gap: 10px }
+  h1 { margin: 0; font-size: 26px; letter-spacing: -.8px }
+  a { color: #126150; text-underline-offset: 3px }
+  nav { display: flex; gap: 18px }
+  .toolbar { color: #52616c; font-size: 14px; margin: 14px 0 28px }
+  input { accent-color: #126150 }
+  .row { display: grid; grid-template-columns: 2fr 1fr 1.2fr 1.5fr 1fr; align-items: center;
+         gap: 16px; padding: 16px 12px; overflow-wrap: anywhere }
+  .head { font-size: 13px; color: #54636d; background: #eef3f2; padding-block: 10px }
+  summary { cursor: pointer }
+  summary::-webkit-details-marker { display: none }
+  .event { border-bottom: 1px solid #dfe5e4 }
+  .event summary:hover, .event[open] { background: #f3f7f6 }
+  .title { display: flex; gap: 10px; font-weight: 600 }
+  .title::before { content: "＋"; color: #547068 }
+  .event[open] .title::before { content: "−" }
+  .available { color: #007054; font-weight: 600 }
+  dl { display: grid; grid-template-columns: 145px 1fr; gap: 8px 16px; margin: 0;
+       padding: 6px 38px 24px; font-size: 14px; overflow-wrap: anywhere }
+  dt { color: #50606d }
+  dd { margin: 0 }
+  .group { margin-top: 24px }
+  .description { white-space: pre-line }
+  footer { margin-top: 32px; font-size: 14px; color: #52616c }
+  footer h2 { font-size: 16px; color: #192937 }
+  footer ul { padding-left: 20px; overflow-wrap: anywhere }
+  .group > summary { font-weight: 600; padding: 8px 0 }
+  small { display: block; color: #52616c }
+  body:has(#open:checked) .event:not(.open) { display: none }
+  @media(max-width: 760px) {
+    body { margin: 24px auto; padding: 0 16px }
+    .row { grid-template-columns: 1fr 1fr; gap: 8px; padding: 14px 0 }
+    .head { display: none }
+    .title { grid-column: 1 / -1 }
+    [data-label]::before { content: attr(data-label); display: block; font-size: 12px; color: #52616c }
+    dl { grid-template-columns: 1fr; padding: 10px; gap: 4px }
+    dd { margin-bottom: 8px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>Quant Event Finder</h1>
+  {% if successes %}<nav><a href="events.csv" download>CSV</a><a href="events.json" download>JSON</a></nav>{% endif %}
+</header>
+<div class="toolbar">
+  <span>{{ timestamp }} · {{ matches|length }} matches · {{ matches|selectattr("status", "equalto", "Open")|list|length }} open</span>
+  <label><input id="open" type="checkbox"> Open for registration only</label>
+</div>
+{% macro listing(events) %}
+<div class="row head"><span>Event</span><span>Registration</span><span>Date</span><span>Location</span><span>Duration</span></div>
+{% for e in events %}
+<details class="event {{ 'open' if e.status == 'Open' }}">
+  <summary class="row">
+    <span class="title">{{ e.title }}</span>
+    <span data-label="Registration" class="{{ 'available' if e.status == 'Open' }}">{{ e.status }}</span>
+    <span data-label="Date">
+      {% if e.start %}{{ e.start.strftime('%d %b %Y') }}{% else %}{{ e.schedule.split(' · ')[0] or 'TBC' }}{% endif %}
+      {% if e.end and e.end != e.start %}<small>to {{ e.end.strftime('%d %b %Y') }}</small>{% endif %}
+      {% if e.schedule.startswith('Submissions ') %}<small>Submission period</small>{% endif %}
+    </span>
+    <span data-label="Location">{{ 'Remote' if e.mode == 'Remote' else e.location or e.country or 'TBC' }}</span>
+    <span data-label="Duration">{{ e.duration or 'TBC' }}</span>
+  </summary>
+  <dl>
+    {% if e.review %}<dt>Check</dt><dd>{{ e.review|unique|join(' · ') }}</dd>{% endif %}
+    {% if e.registration_url and e.status != 'Closed' %}
+    <dt>Registration</dt><dd><a href="{{ e.registration_url }}">View registration</a></dd>
+    {% endif %}
+    {% for label, value in [('Organizer', e.organizer), ('Topic', e.topic), ('Opens', e.opens), ('Apply by', e.deadline),
+                            ('Submit by', e.submission_deadline),
+                            ('Schedule', e.schedule), ('Format', e.mode), ('Venue / platform', e.location),
+                            ('Found via', e.searches|join(' · '))] %}
+    {% if value %}<dt>{{ label }}</dt><dd>{{ value }}</dd>{% endif %}
+    {% endfor %}
+    <dt>Description</dt><dd class="description">{{ e.description }}</dd>
+    <dt>Sources</dt><dd>{% for url in e.sources %}<a href="{{ url }}">{{ url.split('/')[2] }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</dd>
+  </dl>
+</details>
+{% else %}
+<p>No matching events found.</p>
+{% endfor %}
+{% endmacro %}
+<main>
+{% if successes %}{{ listing(matches) }}{% else %}<p>All sources failed. The previous report is preserved.</p>{% endif %}
+{% if review %}
+<details class="group" open><summary>Needs review ({{ review|length }})</summary>{{ listing(review) }}</details>
+{% endif %}
+</main>
+<footer>
+  <h2>Sources that could not be checked ({{ notes|length }})</h2>
+  <p>{{ successes }} configured sources checked{% if provider %} · Search via {{ provider }}{% endif %}</p>
+  {% if notes %}
+  <ul>
+  {% for note in notes %}
+    <li>{% if note.url %}<a href="{{ note.url }}">{{ note.name }}</a>{% else %}{{ note.name }}{% endif %} — {{ note.reason }}</li>
+  {% endfor %}
+  </ul>
+  {% endif %}
+</footer>
+</body>
+</html>
